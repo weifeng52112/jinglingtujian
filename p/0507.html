@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0507 哈约克｜属性、种族值和进化链 - 宝可梦图鉴</title>
+<meta name="description" content="哈约克是一般属性的忠犬宝可梦，身高 0.9 m，体重 14.7 kg，种族值总和 370。查看哈约克的特性、六项种族值分布、进化链与闪光形态。">
+<meta name="theme-color" content="#f4f5f7">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="0507 哈约克｜属性、种族值和进化链 - 宝可梦图鉴">
+<meta property="og:description" content="哈约克是一般属性的忠犬宝可梦，身高 0.9 m，体重 14.7 kg，种族值总和 370。查看哈约克的特性、六项种族值分布、进化链与闪光形态。">
+<meta property="og:site_name" content="宝可梦图鉴">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Thing", "name": "哈约克", "alternateName": "Herdier", "description": "哈约克是一般属性的忠犬宝可梦，身高 0.9 m，体重 14.7 kg，种族值总和 370。查看哈约克的特性、六项种族值分布、进化链与闪光形态。"}</script>
+</head>
+<body data-base="..">
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html?reset=1" aria-label="宝可梦图鉴首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <circle cx="16" cy="16" r="14" fill="#fff" stroke="#16181d" stroke-width="2"></circle>
+        <path d="M2 16h28" stroke="#16181d" stroke-width="2"></path>
+        <circle cx="16" cy="16" r="5" fill="#fff" stroke="#16181d" stroke-width="2"></circle>
+        <path d="M2 16a14 14 0 0 1 28 0z" fill="#d94b3a" opacity=".9"></path>
+      </svg>
+      <span>宝可梦图鉴</span>
+    </a>
+
+    <div class="search" role="search">
+      <label class="sr-only" for="q">搜索宝可梦</label>
+      <input id="q" type="search" placeholder="搜索名称、编号或英文名" autocomplete="off" aria-describedby="searchHint">
+      <span class="hint" id="searchHint">按 / 聚焦</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="favBtn" type="button" aria-label="查看收藏">
+        <span aria-hidden="true">☆</span><span class="txt">收藏</span>
+        <span class="badge" id="favCount" hidden>0</span>
+      </button>
+      <button class="icon-btn" id="compareBtn" type="button">
+        <span aria-hidden="true">⇄</span><span class="txt">对比</span>
+        <span class="badge" id="cmpCount" hidden>0</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换到深色模式">☾</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap detail">
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="../index.html">全国图鉴</a> <span aria-hidden="true">/</span> <span>0507 哈约克</span>
+  </nav>
+
+  <article>
+    <section class="hero" id="hero" aria-label="哈约克基础信息"></section>
+    <section class="panels">
+      <div class="panel" id="statsPanel" aria-label="种族值"></div>
+      <div class="panel" id="infoPanel" aria-label="特性与进化链"></div>
+    </section>
+    <nav class="pager" id="pager" aria-label="相邻宝可梦" hidden>
+      <a id="prevLink" data-id="506" href="0506.html">←  #0506 小约克</a><a id="nextLink" data-id="508" href="0508.html"> #0508 长毛狗 →</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <span>数据来源：PokeAPI（pokeapi.co）· 精灵图：PokeAPI/sprites</span>
+  <span>宝可梦版权归任天堂、Game Freak、The Pokémon Company 所有，本站仅用于课程学习。</span>
+</footer>
+
+<script type="application/json" id="pk-data">{"id":507,"name":"哈约克","en":"Herdier","gen":5,"types":["一般"],"typeKeys":["normal"],"stats":[65,80,65,35,65,60],"total":370,"height":0.9,"weight":14.7,"capture":120,"genus":"忠犬宝可梦","legend":0,"myth":0,"abilities":[{"name":"威吓","hidden":0},{"name":"拨沙","hidden":0},{"name":"胆量","hidden":1}],"family":[{"id":506,"name":"小约克","from":0},{"id":507,"name":"哈约克","from":506},{"id":508,"name":"长毛狗","from":507}]}</script>
+<script src="../js/common.js" defer></script>
+<script src="../js/detail.js" defer></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var q = document.getElementById('q');
+    if (q) q.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && q.value.trim()) {
+        location.href = '../index.html?q=' + encodeURIComponent(q.value.trim());
+      }
+    });
+    var fav = document.getElementById('favBtn');
+    if (fav) fav.addEventListener('click', function () { location.href = '../index.html?fav=1'; });
+  });
+</script>
+</body>
+</html>
