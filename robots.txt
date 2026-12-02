@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://weifeng52112.github.io/jinglingtujian/sitemap.xml
