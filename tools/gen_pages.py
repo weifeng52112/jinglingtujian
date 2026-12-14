@@ -52,6 +52,12 @@ TEMPLATE = """<!DOCTYPE html>
       <span>宝可梦图鉴</span>
     </a>
 
+    <nav class="nav-links" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a class="on" href="../dex.html">全国图鉴</a>
+      <a href="../ai.html">AI 问答</a>
+    </nav>
+
     <div class="search" role="search">
       <label class="sr-only" for="q">搜索宝可梦</label>
       <input id="q" type="search" placeholder="搜索名称、编号或英文名" autocomplete="off" aria-describedby="searchHint">
@@ -74,7 +80,7 @@ TEMPLATE = """<!DOCTYPE html>
 
 <main id="main" class="wrap detail">
   <nav class="crumbs" aria-label="面包屑">
-    <a href="../index.html">全国图鉴</a> <span aria-hidden="true">/</span> <span>{num} {name}</span>
+    <a href="../dex.html">全国图鉴</a> <span aria-hidden="true">/</span> <span>{num} {name}</span>
   </nav>
 
   <article>
@@ -159,7 +165,7 @@ def build(records, base):
             f.write(body)
 
     if base:
-        urls = ['%s/index.html' % base] + ['%s/p/%s' % (base, page_name(r['id'])) for r in records]
+        urls = ['%s/index.html' % base, '%s/dex.html' % base, '%s/ai.html' % base] + ['%s/p/%s' % (base, page_name(r['id'])) for r in records]
         sm = ['<?xml version="1.0" encoding="UTF-8"?>',
               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
         for u in urls:

@@ -75,6 +75,7 @@
       (PDX.store.isFav(pk.id) ? '★ 已收藏' : '☆ 收藏') + '</button>' +
       '<button class="btn" type="button" id="cmpToggle">⇄ 加入对比</button>' +
       '<button class="btn" type="button" id="shinyToggle" aria-pressed="' + shiny + '">闪光形态</button>' +
+      '<a class="btn" href="' + PDX.base + 'ai.html?q=' + encodeURIComponent(pk.name + '怕什么属性') + '">✦ 问 AI</a>' +
       '</div>' +
       '</div>';
     hero.querySelector('.hero-art').style.setProperty('--type-color', COLORS[primary]);
