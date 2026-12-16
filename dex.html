@@ -28,6 +28,7 @@
       <a href="index.html">首页</a>
       <a class="on" href="dex.html">全国图鉴</a>
       <a href="ai.html">AI 问答</a>
+      <a href="team.html">我的队伍</a>
     </nav>
 
     <div class="search" role="search">
@@ -83,6 +84,15 @@
         <div class="chips" id="typeChips" role="group" aria-labelledby="typeLabel"></div>
       </div>
 
+      <div class="filter-group ability-filter">
+        <label for="abilityInput">特性</label>
+        <span class="ability-box">
+          <input id="abilityInput" type="text" list="abilityList" placeholder="输入特性名，如 威吓、茂盛" autocomplete="off" aria-label="按特性查找宝可梦">
+          <datalist id="abilityList"></datalist>
+          <button class="ability-clear" id="abilityClear" type="button" aria-label="清除特性筛选" hidden>✕</button>
+        </span>
+      </div>
+
       <div class="filter-group">
         <span class="label">种族值</span>
         <div class="seg" id="statSeg" role="group" aria-label="种族值区间">
@@ -112,8 +122,8 @@
   <section class="grid" id="grid" aria-busy="true" aria-label="宝可梦列表"></section>
 
   <div class="empty" id="empty" hidden>
-    <strong>没有符合条件的宝可梦</strong>
-    试试减少筛选条件，或者换个关键词。
+    <strong id="emptyStrong">没有符合条件的宝可梦</strong>
+    <span id="emptyTip">试试减少筛选条件，或者换个关键词。</span>
   </div>
 
   <button class="load-more" id="loadMore" type="button" hidden>加载更多</button>

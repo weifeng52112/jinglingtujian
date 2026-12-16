@@ -56,6 +56,7 @@ TEMPLATE = """<!DOCTYPE html>
       <a href="../index.html">首页</a>
       <a class="on" href="../dex.html">全国图鉴</a>
       <a href="../ai.html">AI 问答</a>
+      <a href="../team.html">我的队伍</a>
     </nav>
 
     <div class="search" role="search">
@@ -165,7 +166,7 @@ def build(records, base):
             f.write(body)
 
     if base:
-        urls = ['%s/index.html' % base, '%s/dex.html' % base, '%s/ai.html' % base] + ['%s/p/%s' % (base, page_name(r['id'])) for r in records]
+        urls = ['%s/index.html' % base, '%s/dex.html' % base, '%s/ai.html' % base, '%s/team.html' % base] + ['%s/p/%s' % (base, page_name(r['id'])) for r in records]
         sm = ['<?xml version="1.0" encoding="UTF-8"?>',
               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
         for u in urls:

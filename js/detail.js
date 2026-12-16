@@ -75,6 +75,7 @@
       (PDX.store.isFav(pk.id) ? '★ 已收藏' : '☆ 收藏') + '</button>' +
       '<button class="btn" type="button" id="cmpToggle">⇄ 加入对比</button>' +
       '<button class="btn" type="button" id="shinyToggle" aria-pressed="' + shiny + '">闪光形态</button>' +
+      '<button class="btn" type="button" id="teamToggle">＋ 加入队伍</button>' +
       '<a class="btn" href="' + PDX.base + 'ai.html?q=' + encodeURIComponent(pk.name + '怕什么属性') + '">✦ 问 AI</a>' +
       '</div>' +
       '</div>';
@@ -104,6 +105,10 @@
       syncCmp();
       PDX.toast(res.added ? '已加入对比' : '已移出对比');
       if (res.added) PDX.openDrawer();
+    });
+
+    document.getElementById('teamToggle').addEventListener('click', function () {
+      PDX.openTeamPicker(pk.id);
     });
 
     var shinyBtn = document.getElementById('shinyToggle');
@@ -141,7 +146,9 @@
   function renderInfo() {
     var panel = document.getElementById('infoPanel');
     var abilities = pk.abilities.map(function (a) {
-      return '<span class="ability">' + PDX.esc(a.name) + (a.hidden ? '<small>隐藏特性</small>' : '') + '</span>';
+      return '<a class="ability" href="' + PDX.base + 'dex.html?ability=' + encodeURIComponent(a.name) + '"' +
+        ' title="查看拥有“' + PDX.esc(a.name) + '”特性的宝可梦">' + PDX.esc(a.name) +
+        (a.hidden ? '<small>隐藏特性</small>' : '') + '</a>';
     }).join('');
 
     var byId = {};

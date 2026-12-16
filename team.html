@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的队伍｜宝可梦图鉴·个人队伍管理</title>
+<meta name="description" content="在宝可梦图鉴里组建自己的队伍：新建、重命名、删除队伍，每队最多 6 只宝可梦，可搜索添加、移除成员、调整等级，并查看队伍属性弱点。">
+<meta name="theme-color" content="#f4f5f7">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="宝可梦图鉴首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <circle cx="16" cy="16" r="14" fill="#fff" stroke="#16181d" stroke-width="2"></circle>
+        <path d="M2 16h28" stroke="#16181d" stroke-width="2"></path>
+        <circle cx="16" cy="16" r="5" fill="#fff" stroke="#16181d" stroke-width="2"></circle>
+        <path d="M2 16a14 14 0 0 1 28 0z" fill="#d94b3a" opacity=".9"></path>
+      </svg>
+      <span>宝可梦图鉴</span>
+    </a>
+
+    <nav class="nav-links" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="dex.html">全国图鉴</a>
+      <a href="ai.html">AI 问答</a>
+      <a class="on" href="team.html">我的队伍</a>
+    </nav>
+
+    <div class="header-actions" style="margin-left:auto">
+      <a class="icon-btn" href="dex.html"><span aria-hidden="true">◉</span><span class="txt">进入图鉴</span></a>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换到深色模式">☾</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="team-page">
+    <aside class="team-side" aria-label="队伍列表">
+      <div class="team-side-head">
+        <h1>我的队伍</h1>
+        <button class="btn primary" id="newTeamBtn" type="button">＋ 新建队伍</button>
+      </div>
+      <p class="team-tip">每支队伍最多 6 只宝可梦，数据保存在这台设备的浏览器里。</p>
+      <ul class="team-list" id="teamList"></ul>
+    </aside>
+
+    <section class="team-main" id="teamMain" aria-live="polite"></section>
+  </section>
+</main>
+
+<footer class="site-footer wrap">
+  <span>数据来源：PokeAPI（pokeapi.co）· 精灵图：PokeAPI/sprites</span>
+  <span>宝可梦版权归任天堂、Game Freak、The Pokémon Company 所有，本站仅用于课程学习。</span>
+</footer>
+
+<!-- 添加成员弹窗 -->
+<dialog class="member-dialog" id="memberDialog" aria-labelledby="mdTitle">
+  <div class="md-head">
+    <h2 id="mdTitle">添加宝可梦</h2>
+    <button class="md-x" type="button" id="mdClose" aria-label="关闭">✕</button>
+  </div>
+  <div class="md-search">
+    <input id="mdInput" type="search" placeholder="输入名称、英文名或编号，比如 皮卡丘 / 025" autocomplete="off" aria-label="搜索要加入队伍的宝可梦">
+  </div>
+  <div class="md-results" id="mdResults"></div>
+</dialog>
+
+<script src="js/common.js" defer></script>
+<script src="js/team.js" defer></script>
+</body>
+</html>

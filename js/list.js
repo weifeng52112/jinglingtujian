@@ -11,12 +11,17 @@
   ];
   var PAGE = 60;
 
-  var state = { gen: 'all', types: [], stat: 'all', legend: false, fav: false, shiny: false, q: '' };
+  var state = { gen: 'all', types: [], stat: 'all', legend: false, fav: false, shiny: false, q: '', ability: '' };
   var all = [];
   var filtered = [];
   var shown = 0;
   var observer = null;
   var searchTimer = null;
+  var abilityTimer = null;
+  var abilityData = null;   // 特性名 -> { normal:[id], hidden:[id] }
+  var abilityIds = {};      // 当前特性筛选命中的宝可梦：id -> [{name, hidden}]
+  var emptyStrong = document.getElementById('emptyStrong');
+  var emptyTip = document.getElementById('emptyTip');
 
   var grid = document.getElementById('grid');
   var countEl = document.getElementById('count');
@@ -66,8 +71,29 @@
       ('000' + p.id).slice(-3).indexOf(q) > -1;
   }
 
+  /* 特性筛选：输入完整名或部分字都能匹配，只要宝可梦的普通或隐藏特性之一命中 */
+  function computeAbilityIndex() {
+    abilityIds = {};
+    var term = String(state.ability || '').trim().toLowerCase();
+    if (!term || !abilityData) return;
+    var found = false;
+    Object.keys(abilityData).forEach(function (name) {
+      if (name.toLowerCase().indexOf(term) === -1) return;
+      found = true;
+      var entry = abilityData[name];
+      (entry.normal || []).forEach(function (id) {
+        (abilityIds[id] = abilityIds[id] || []).push({ name: name, hidden: false });
+      });
+      (entry.hidden || []).forEach(function (id) {
+        (abilityIds[id] = abilityIds[id] || []).push({ name: name, hidden: true });
+      });
+    });
+    abilityIds.__termFound = found;
+  }
+
   function match(p) {
     if (state.gen !== 'all' && String(p.gen) !== state.gen) return false;
+    if (state.ability && !abilityIds[p.id]) return false;
     if (state.types.length && !state.types.every(function (t) { return p.typeKeys.indexOf(t) > -1; })) return false;
     if (!statMatch(p)) return false;
     if (state.legend && !p.legend && !p.myth) return false;
@@ -77,11 +103,24 @@
   }
 
   function apply() {
+    computeAbilityIndex();
     filtered = all.filter(match);
     shown = 0;
     grid.innerHTML = '';
     emptyEl.hidden = filtered.length > 0;
-    countEl.textContent = '共 ' + filtered.length + ' 条结果' + (state.q ? '（关键词：' + state.q + '）' : '');
+    if (!filtered.length && abilityIds.__termFound === false) {
+      emptyStrong.textContent = '没有找到包含“' + state.ability.trim() + '”的特性';
+      emptyTip.textContent = '检查一下有没有打错字，或者输入部分名字试试，比如“威吓”“茂盛”。';
+    } else if (!filtered.length && state.ability) {
+      emptyStrong.textContent = '没有符合条件的宝可梦';
+      emptyTip.textContent = '拥有该特性的宝可梦被其他筛选条件排除了，换个世代或属性试试。';
+    } else {
+      emptyStrong.textContent = '没有符合条件的宝可梦';
+      emptyTip.textContent = '试试减少筛选条件，或者换个关键词。';
+    }
+    countEl.textContent = '共 ' + filtered.length + ' 条结果' +
+      (state.q ? '（关键词：' + state.q + '）' : '') +
+      (state.ability ? '（特性：' + state.ability + '）' : '');
     if (loadMore) loadMore.hidden = true;
     if (!filtered.length) {
       loadedEl.textContent = '';
@@ -104,11 +143,20 @@
       '<div class="types">' + p.types.map(function (t, i) {
         return '<span class="type t-' + p.typeKeys[i] + '">' + t + '</span>';
       }).join('') + '</div>' +
+      abilityTag(p) +
       '</a>' +
       '<button class="fav" type="button" data-fav="' + p.id + '" aria-pressed="' + PDX.store.isFav(p.id) +
       '" aria-label="收藏' + PDX.esc(p.name) + '" title="收藏">' +
       (PDX.store.isFav(p.id) ? '★' : '☆') + '</button>' +
       '</article>';
+  }
+
+  function abilityTag(p) {
+    if (!state.ability || !abilityIds[p.id]) return '';
+    var list = abilityIds[p.id].slice(0, 2).map(function (a) {
+      return PDX.esc(a.name) + (a.hidden ? '<i>隐藏</i>' : '');
+    }).join(' / ');
+    return '<div class="card-ability" title="匹配到的特性">特性：' + list + '</div>';
   }
 
   function bindImages(scope) {
@@ -192,6 +240,10 @@
     document.getElementById('shinyOnly').checked = state.shiny;
     favBtn.setAttribute('aria-pressed', state.fav ? 'true' : 'false');
     document.getElementById('q').value = state.q;
+    var ab = document.getElementById('abilityInput');
+    if (ab) ab.value = state.ability || '';
+    var abClear = document.getElementById('abilityClear');
+    if (abClear) abClear.hidden = !state.ability;
   }
 
   function bindControls() {
@@ -231,8 +283,31 @@
       if (state.fav) window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
+    var abilityInput = document.getElementById('abilityInput');
+    var abilityClear = document.getElementById('abilityClear');
+    if (abilityInput) {
+      abilityInput.addEventListener('input', function () {
+        clearTimeout(abilityTimer);
+        abilityTimer = setTimeout(function () {
+          state.ability = abilityInput.value.trim();
+          abilityClear.hidden = !state.ability;
+          saveState();
+          apply();
+        }, 180);
+      });
+      abilityClear.addEventListener('click', function () {
+        abilityInput.value = '';
+        state.ability = '';
+        abilityClear.hidden = true;
+        saveState();
+        apply();
+        abilityInput.focus();
+      });
+    }
+
     document.getElementById('resetBtn').addEventListener('click', function () {
-      state = { gen: 'all', types: [], stat: 'all', legend: false, fav: false, shiny: false, q: '' };
+      state = { gen: 'all', types: [], stat: 'all', legend: false, fav: false, shiny: false, q: '', ability: '' };
+      if (abilityInput) { abilityInput.value = ''; abilityClear.hidden = true; }
       saveState();
       syncControls();
       apply();
@@ -391,21 +466,32 @@
   restoreState();
   var params = new URLSearchParams(location.search);
   if (params.get('q')) { state.q = params.get('q').trim(); sessionStorage.removeItem('pdx:scroll'); }
+  if (params.get('ability')) { state.ability = params.get('ability').trim(); sessionStorage.removeItem('pdx:scroll'); }
   if (params.get('fav') === '1') state.fav = true;
   if (params.get('reset') === '1') {
-    state = { gen: 'all', types: [], stat: 'all', legend: false, fav: false, shiny: false, q: '' };
+    state = { gen: 'all', types: [], stat: 'all', legend: false, fav: false, shiny: false, q: '', ability: '' };
     try { sessionStorage.removeItem('pdx:state'); sessionStorage.removeItem('pdx:scroll'); } catch (e) {}
   }
   buildTypeChips();
   syncControls();
   bindControls();
 
-  fetch('data/index.json')
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
+  Promise.all([
+    fetch('data/index.json').then(function (r) { return r.json(); }),
+    fetch('data/abilities.json').then(function (r) { return r.json(); }).catch(function () { return null; })
+  ])
+    .then(function (res) {
+      var data = res[0];
+      abilityData = res[1];
       all = data;
       window.PDX_INDEX = data;
       document.getElementById('totalHint').textContent = data.length + ' 只宝可梦';
+      var dl = document.getElementById('abilityList');
+      if (dl && abilityData) {
+        dl.innerHTML = Object.keys(abilityData).map(function (n) {
+          return '<option value="' + PDX.esc(n) + '"></option>';
+        }).join('');
+      }
       apply();
       var savedScroll = Number(sessionStorage.getItem('pdx:scroll') || 0);
       if (savedScroll > 0) {

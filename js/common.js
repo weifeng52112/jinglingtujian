@@ -5,6 +5,8 @@
   var KEY_THEME = 'pdx:theme';
   var KEY_FAV = 'pdx:fav';
   var KEY_CMP = 'pdx:cmp';
+  var KEY_TEAMS = 'pdx:teams';
+  var TEAM_MAX = 6;
   var BASE = document.body.getAttribute('data-base') || './';
   if (BASE.charAt(BASE.length - 1) !== '/') BASE += '/';
 
@@ -218,6 +220,152 @@
   });
   document.addEventListener('favchange', updateBadges);
 
+
+  /* ---------- 个人队伍 ---------- */
+  function newTeamId() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+
+  var teams = {
+    max: TEAM_MAX,
+    list: function () {
+      var t = read(KEY_TEAMS, []);
+      if (!Array.isArray(t)) return [];
+      return t.filter(function (x) { return x && x.id && Array.isArray(x.members); });
+    },
+    save: function (arr) {
+      write(KEY_TEAMS, arr);
+      document.dispatchEvent(new CustomEvent('teamchange', { detail: arr }));
+    },
+    get: function (id) {
+      var found = teams.list().filter(function (t) { return t.id === id; })[0];
+      return found || null;
+    },
+    create: function (name, pid) {
+      var arr = teams.list();
+      var t = {
+        id: newTeamId(),
+        name: (name || '').trim() || ('我的队伍 ' + (arr.length + 1)),
+        members: pid ? [{ id: pid, level: 50 }] : []
+      };
+      arr.push(t);
+      teams.save(arr);
+      return t;
+    },
+    rename: function (id, name) {
+      var arr = teams.list();
+      var t = arr.filter(function (x) { return x.id === id; })[0];
+      if (!t) return false;
+      var n = (name || '').trim();
+      if (!n) return false;
+      t.name = n.slice(0, 20);
+      teams.save(arr);
+      return t.name;
+    },
+    remove: function (id) {
+      var arr = teams.list();
+      var next = arr.filter(function (t) { return t.id !== id; });
+      teams.save(next);
+    },
+    addMember: function (teamId, pid) {
+      var arr = teams.list();
+      var t = arr.filter(function (x) { return x.id === teamId; })[0];
+      if (!t) return { ok: false, msg: '队伍不存在' };
+      if (t.members.length >= TEAM_MAX) return { ok: false, msg: '队伍已满 ' + TEAM_MAX + ' 只' };
+      var dup = t.members.some(function (m) { return m.id === pid; });
+      if (dup) return { ok: false, msg: '这只宝可梦已经在队伍里了' };
+      t.members.push({ id: pid, level: 50 });
+      teams.save(arr);
+      return { ok: true, team: t };
+    },
+    removeMember: function (teamId, pid) {
+      var arr = teams.list();
+      var t = arr.filter(function (x) { return x.id === teamId; })[0];
+      if (!t) return;
+      t.members = t.members.filter(function (m) { return m.id !== pid; });
+      teams.save(arr);
+    },
+    setLevel: function (teamId, pid, level) {
+      var arr = teams.list();
+      var t = arr.filter(function (x) { return x.id === teamId; })[0];
+      if (!t) return;
+      t.members.forEach(function (m) { if (m.id === pid) m.level = level; });
+      teams.save(arr);
+    }
+  };
+
+  /* 详情页“加入队伍”弹窗：列出已有队伍，可新建一个并直接加入 */
+  var pickerEl = null;
+  function closePicker() {
+    if (pickerEl) { pickerEl.classList.remove('show'); }
+  }
+
+  function openTeamPicker(pid) {
+    if (!pickerEl) {
+      pickerEl = document.createElement('div');
+      pickerEl.className = 'modal';
+      pickerEl.id = 'teamPicker';
+      pickerEl.innerHTML =
+        '<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tpTitle">' +
+        '<h2 id="tpTitle">加入队伍</h2>' +
+        '<p id="tpSub">选择一支队伍，把这只宝可梦放进去（每队最多 6 只）。</p>' +
+        '<div class="tp-list" id="tpList"></div>' +
+        '<div class="modal-actions">' +
+        '<button class="btn" type="button" id="tpNew">＋ 新建队伍并加入</button>' +
+        '<button class="btn primary" type="button" id="tpClose">关闭</button>' +
+        '</div></div>';
+      document.body.appendChild(pickerEl);
+      pickerEl.addEventListener('click', function (e) { if (e.target === pickerEl) closePicker(); });
+      pickerEl.querySelector('#tpClose').addEventListener('click', closePicker);
+      pickerEl.querySelector('#tpNew').addEventListener('click', function () {
+        if (!pickerEl._pid) return;
+        var t = teams.create(null, pickerEl._pid);
+        PDX.toast('已新建“' + t.name + '”并加入');
+        closePicker();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && pickerEl.classList.contains('show')) closePicker();
+      });
+    }
+    pickerEl._pid = pid;
+    getIndex().then(function (index) {
+      var p = index.filter(function (x) { return x.id === pid; })[0];
+      pickerEl.querySelector('#tpSub').textContent = p
+        ? '把' + p.name + '放进哪支队伍？（每队最多 6 只）'
+        : '选择一支队伍（每队最多 6 只）。';
+    }).catch(function () {});
+    renderPickerList();
+    pickerEl.classList.add('show');
+  }
+
+  function renderPickerList() {
+    if (!pickerEl) return;
+    var box = pickerEl.querySelector('#tpList');
+    var pid = pickerEl._pid;
+    var arr = teams.list();
+    if (!arr.length) {
+      box.innerHTML = '<p class="tp-empty">还没有队伍，点下面“新建队伍并加入”就能创建第一支。</p>';
+      return;
+    }
+    box.innerHTML = arr.map(function (t) {
+      var full = t.members.length >= TEAM_MAX;
+      var has = t.members.some(function (m) { return m.id === pid; });
+      var label = has ? '已加入' : (full ? '已满' : '加入');
+      return '<div class="tp-row">' +
+        '<span class="tp-name">' + PDX.esc(t.name) + '</span>' +
+        '<span class="tp-count">' + t.members.length + ' / ' + TEAM_MAX + '</span>' +
+        '<button class="btn' + (has || full ? '' : ' primary') + '" type="button" data-tp-team="' + t.id + '"' +
+        (has || full ? ' disabled' : '') + '>' + label + '</button>' +
+        '</div>';
+    }).join('');
+    box.querySelectorAll('button[data-tp-team]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var res = teams.addMember(b.getAttribute('data-tp-team'), pid);
+        if (!res.ok) { PDX.toast(res.msg); return; }
+        PDX.toast('已加入“' + res.team.name + '”');
+        closePicker();
+      });
+    });
+  }
+
   /* 公共 UI 初始化 */
   document.addEventListener('DOMContentLoaded', function () {
     initTheme();
@@ -235,6 +383,7 @@
 
   window.PDX = {
     store: store, toast: toast, getIndex: getIndex, openDrawer: openDrawer,
+    teams: teams, openTeamPicker: openTeamPicker,
     sprite: function (id, shiny) {
       return BASE + 'assets/sprites/' + (shiny ? 'shiny/' : '') + id + '.png';
     },
