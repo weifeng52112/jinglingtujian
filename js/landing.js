@@ -25,7 +25,7 @@
     e.preventDefault();
     var v = q.value.trim();
     if (!v) return;
-    if (/[?？]|为什么|怎么|多少|什么|几种|谁|吗$/.test(v)) ask(v);
+    if (/[?？]|为什么|怎么|多少|什么|几种|谁|吗$|队伍|对比|收藏|加入|移出|清空/.test(v)) ask(v);
     else toDex();
   });
 
